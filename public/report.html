@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copyproof — content audit</title>
+<style>
+/* Monochrome, editorial report. Status colour has semantic meaning only. */
+:root {
+  color-scheme: dark;
+  --canvas: #0d0d0d;
+  --paper: #151515;
+  --panel: #202020;
+  --ink: #f7f7f5;
+  --muted: #bcbcbc;
+  --line: #414141;
+  --control: #929292;
+  --focus: #ffffff;
+  --pass: #a4d8b1;
+  --fail: #ffb3ae;
+  --neutral: #c1c1c1;
+  --btn-bg: #f7f7f5;
+  --btn-text: #151515;
+  --btn-hover: #d6d6d6;
+  --gutter: clamp(18px, 4.3vw, 44px);
+  font-family: "Helvetica Neue", Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --canvas: #e9e9e7;
+    --paper: #f7f7f5;
+    --panel: #ebebE9;
+    --ink: #141414;
+    --muted: #505050;
+    --line: #bcbcbc;
+    --control: #6b6b6b;
+    --focus: #141414;
+    --pass: #165a35;
+    --fail: #9c2929;
+    --neutral: #535353;
+    --btn-bg: #141414;
+    --btn-text: #f7f7f5;
+    --btn-hover: #383838;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+main {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  background: var(--paper);
+  border-inline: 1px solid var(--line);
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+button:disabled { cursor: wait; }
+button:disabled.action { background: var(--panel); color: var(--muted); border-color: var(--control); }
+.top {
+  padding: 20px var(--gutter) 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.mark {
+  display: block;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: clamp(49px, 9.8vw, 104px);
+  font-weight: 900;
+  letter-spacing: -.085em;
+  line-height: .94;
+  white-space: nowrap;
+  margin-left: -.06em;
+}
+.meta {
+  display: grid;
+  align-content: end;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  padding-top: 4px;
+}
+.content { padding: 28px var(--gutter) 32px; }
+.intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.intro > div:first-child { min-width: 0; }
+.intro h1 {
+  font-size: clamp(26px, 4.5vw, 42px);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.sub, .url, .note, .evidence, .foot, .notice, .copyline, .loading {
+  color: var(--muted);
+}
+.sub { font-size: 13px; line-height: 1.55; font-variant-numeric: tabular-nums; }
+.action {
+  min-height: 44px;
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--btn-bg);
+  border-radius: 0;
+  padding: 10px 18px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+}
+.action:not(:disabled):hover { background: var(--btn-hover); border-color: var(--btn-hover); }
+.outline { background: transparent; color: var(--ink); border: 1px solid var(--control); }
+.outline:not(:disabled):hover { background: var(--panel); border-color: var(--ink); }
+.notice {
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 3px 0 3px 12px;
+  border-left: 2px solid var(--control);
+  margin-bottom: 26px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  border-block: 1px solid var(--line);
+  gap: 0;
+  margin: 0 0 12px;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px 16px 0;
+  min-width: 0;
+}
+.metric + .metric { border-left: 1px solid var(--line); padding-left: 20px; }
+.metric strong {
+  color: var(--ink);
+  font-size: clamp(38px, 6.6vw, 64px);
+  font-weight: 750;
+  letter-spacing: -.07em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.metric span { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 8px; line-height: 1.35; }
+.metric strong.pass, .pass { color: var(--pass); }
+.metric strong.discrepancy, .discrepancy { color: var(--fail); }
+.not_found, .unable { color: var(--neutral); }
+.bar { height: 4px; display: flex; gap: 2px; margin: 0 0 32px; background: var(--paper); overflow:hidden; }
+.segment { height: 100%; }
+.segment.pass { background: var(--pass); }
+.segment.discrepancy { background: var(--fail); }
+.segment.not_found { background: var(--neutral); }
+.segment.unable { background: var(--control); }
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--control);
+}
+.filters { display: flex; gap: 4px; flex-wrap: wrap; }
+.filter {
+  border: 1px solid var(--control);
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 600;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 13px;
+  line-height: 1.35;
+}
+.filter:hover { background: var(--panel); }
+.filter[aria-pressed=true] { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-text); }
+.search {
+  border: 1px solid var(--control);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 8px 12px;
+  width: min(100%, 196px);
+  min-height: 40px;
+  font-size: 14px;
+}
+.search::placeholder { color: var(--muted); opacity: 1; }
+.list { border-bottom: 1px solid var(--line); }
+.result { padding: 23px 0 20px; border-bottom: 1px solid var(--line); }
+.result:last-child { border-bottom: 0; }
+.resulttop { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.resulttop > div { min-width: 0; }
+.name {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.url { font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; line-height: 1.5; }
+.status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 0;
+  line-height: 1.5;
+}
+.status::before { content: ""; display: inline-block; height: 8px; width: 8px; border: 1px solid currentColor; }
+.status.pass::before, .status.discrepancy::before { background: currentColor; }
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  border-block: 1px solid var(--line);
+  margin-top: 16px;
+}
+.cell { min-width: 0; padding: 11px 15px 12px 0; }
+.cell + .cell { border-left: 1px solid var(--line); padding-left: 15px; }
+.cell-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-bottom: 5px; }
+.value { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; font-size: 14px; }
+.result.is-discrepancy .cell:last-child .value { color: var(--fail); }
+.note { font-size: 13px; margin: 10px 0 0; line-height: 1.55; }
+.evidence { margin-top: 7px; font-size: 12px; overflow-wrap: anywhere; }
+summary { cursor: pointer; font-weight: 600; min-height: 28px; padding: 5px 0; }
+.evidence summary { color: var(--ink); }
+.evidence pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; line-height: 1.6; margin: 8px 0; padding: 12px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { padding: 32px 0; color: var(--muted); text-align: center; font-size: 14px; }
+.foot { border-top: 1px solid var(--line); padding: 15px var(--gutter) 22px; font-size: 13px; line-height: 1.6; }
+.foot summary { color: var(--ink); }
+.foot ul { padding-left: 20px; margin: 8px 0 0; }
+.error { color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.5; margin: 10px 0 0; }
+.error:empty { display: none; }
+.error.is-error { color: var(--fail); }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+[hidden] { display: none !important; }
+.csv { width: 100%; min-height: 140px; resize: vertical; border: 1px solid var(--control); border-radius: 0; background: var(--paper); color: var(--ink); margin-top: 12px; padding: 12px; font-size: 13px; }
+.copyline { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; gap: 12px; font-size: 13px; }
+.loading { padding: 32px var(--gutter); font-size: 14px; }
+@media (min-width: 1082px) { body { padding: 24px 0; } }
+@media (max-width: 650px) {
+  .top { flex-wrap: wrap; column-gap: 16px; row-gap: 4px; }
+  .meta { text-align: left; padding-top: 0; }
+  .toolbar { gap: 12px; }
+  .search { width: 100%; }
+}
+@media (max-width: 480px) {
+  :root { --gutter: 18px; }
+  main { border-inline: 0; }
+  .top { flex-direction: column; align-items: flex-start; padding-top: 20px; padding-bottom: 17px; }
+  .mark { font-size: clamp(43px, 14vw, 63px); }
+  .intro { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+  .content { padding-top: 22px; }
+  .summary { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 12px; }
+  .metric { padding: 13px 10px 13px 0; }
+  .metric + .metric { padding-left: 12px; }
+  .metric:nth-child(3) { padding-left: 0; border-left: 0; }
+  .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .bar { margin-bottom: 22px; }
+  .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 6px; }
+  .filter { width: 100%; }
+  .resulttop { flex-wrap: wrap; gap: 4px 10px; }
+  .comparison { grid-template-columns: minmax(0,1fr); }
+  .cell, .cell + .cell { padding: 10px 0; }
+  .cell + .cell { border-left: 0; border-top: 1px solid var(--line); }
+  .result { padding: 20px 0 18px; }
+}
+@media (forced-colors: active) {
+  .status::before { border-color: CanvasText; }
+  .action:focus-visible, .filter:focus-visible, input:focus-visible, summary:focus-visible { outline-color: Highlight; }
+}
+</style>
+</head>
+<body>
+<main aria-label="Copyproof audit results">
+  <header class="top"><div class="mark">copyproof.</div><div class="meta" id="mode">Content verification</div></header>
+  <div class="loading" id="loading" role="status">Waiting for audit results…</div>
+  <div id="app" hidden>
+    <div class="content">
+      <div class="intro">
+        <div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div>
+        <div class="actions"><button class="action" id="rerun">Run again</button></div>
+      </div>
+      <div class="error" id="run-status" role="status" aria-live="polite"></div>
+      <div class="notice" id="demo-note" hidden>Demo project — checks run against included fictional HTML fixtures, not a live website.</div>
+      <div id="summary" class="summary"></div><div id="bar" class="bar" aria-hidden="true"></div>
+      <div class="toolbar"><div class="filters" role="group" aria-label="Filter verification results"></div><input class="search" id="search" type="search" aria-label="Search checks" placeholder="Find a check…"></div>
+      <div id="results" class="list" role="region" aria-label="Verification results"></div>
+      <div class="copyline"><span id="count" aria-live="polite"></span><button type="button" class="action outline" id="export">Copy CSV</button></div>
+      <textarea id="csv" class="csv" aria-label="CSV audit report" readonly hidden></textarea>
+      <div class="error" id="error" role="status" aria-live="polite"></div>
+    </div>
+    <div class="foot"><details><summary>What this audit can and cannot verify</summary><ul id="limitations"></ul></details></div>
+  </div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const labels={pass:"Verified",discrepancy:"Different",not_found:"Not found",unable:"Unable to verify"};
+const filters=[["all","All checks"],["issues","Needs review"],["pass","Verified"],["unable","Unable"]];
+let report=null,filter="all",query="",running=false;
+const el=(tag,text,cls)=>{const n=document.createElement(tag); if(text!==undefined&&text!==null)n.textContent=String(text); if(cls)n.className=cls; return n;};
+const mode=document.querySelector(".filters");
+function render(){
+ if(!report)return;
+ $("loading").hidden=true;$("app").hidden=false;
+ $("mode").textContent=report.mode==="demo"?"Fixture audit":"Live HTML audit";
+ $("title").textContent=report.title;
+ $("subtitle").textContent=new Set(report.results.map(r=>r.url)).size+" pages · "+report.summary.total+" checks · "+new Date(report.createdAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+ $("demo-note").hidden=report.mode!=="demo";
+ $("summary").replaceChildren(...Object.keys(labels).map(s=>{const box=el("div",null,"metric");box.append(el("strong",report.summary[s],s),el("span",labels[s]));return box;}));
+ $("bar").replaceChildren(...Object.keys(labels).map(s=>{const n=el("div",null,"segment "+s);n.style.width=(report.summary[s]/Math.max(report.summary.total,1)*100)+"%";return n;}));
+ mode.replaceChildren(...filters.map(([id,label])=>{const b=el("button",label,"filter");b.setAttribute("aria-pressed",String(filter===id));b.onclick=()=>{filter=id;render();mode.querySelector('[aria-pressed="true"]')?.focus();};return b;}));
+ const visible=report.results.filter(r=>(filter==="all"||(filter==="issues"&&r.status!=="pass")||r.status===filter)&&([r.label,r.url,r.expected,r.observed??""].join(" ").toLowerCase().includes(query.toLowerCase())));
+ $("results").replaceChildren(...visible.map(r=>{
+   const item=el("article",null,"result is-"+r.status),top=el("div",null,"resulttop"),heading=el("div",null);
+   heading.append(el("h2",r.label,"name"),el("div",r.url,"url"));
+   top.append(heading,el("span",labels[r.status],"status "+r.status));item.append(top);
+   const comparisons=el("div",null,"comparison");
+   for(const [label,value] of [["Approved",r.expected],["Observed",r.observed??"No reliable value captured"]]){
+     const cell=el("div",null,"cell");cell.append(el("div",label,"cell-label"),el("div",value,"value"));comparisons.append(cell);
+   }
+   item.append(comparisons,el("p",r.note,"note"));
+   if(r.evidence||r.finalUrl){const details=el("details",null,"evidence");details.append(el("summary","Source evidence"));if(r.evidence)details.append(el("pre",r.evidence));if(r.finalUrl)details.append(el("div","Fetched: "+r.finalUrl));if(r.fetchedAt)details.append(el("div",new Date(r.fetchedAt).toLocaleString()));item.append(details);}
+   return item;
+ }));
+ if(!visible.length)$("results").append(el("div","No checks match this filter.","empty"));
+ $("count").textContent="Showing "+visible.length+" of "+report.results.length+" checks";
+ $("limitations").replaceChildren(...report.limitations.map(t=>el("li",t)));
+ $("rerun").disabled=running;
+ $("rerun").textContent=running?"Running…":"Run again";
+ $("results").setAttribute("aria-busy",String(running));
+}
+$("search").addEventListener("input",e=>{query=e.target.value;render();});
+function escapeCSV(value){let s=String(value??"");if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+$("export").onclick=async()=>{
+ if(!report)return;
+ const keys=["label","url","kind","expected","observed","status","evidence","note","fetchedAt"];
+ const csv=[keys.map(escapeCSV).join(","),...report.results.map(r=>keys.map(k=>escapeCSV(r[k])).join(","))].join("\r\n");
+ try{await navigator.clipboard.writeText(csv);$("error").classList.remove("is-error");$("error").textContent="CSV copied.";}
+ catch{$("error").classList.remove("is-error");$("csv").value=csv;$("csv").hidden=false;$("csv").focus();$("csv").select();$("error").textContent="Copy the selected CSV text.";}
+};
+function receive(result){const next=result?.structuredContent?.report??result?.report;if(!next||!Array.isArray(next.results))return false;report=next;$("run-status").classList.remove("is-error");$("run-status").textContent="";$("error").classList.remove("is-error");$("error").textContent="";$("csv").hidden=true;render();return true;}
+let seq=0;const pending=new Map();
+const notify=(method,params)=>window.parent.postMessage({jsonrpc:"2.0",method,params},"*");
+const rpc=(method,params)=>new Promise((resolve,reject)=>{
+ const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(new Error("Host connection timed out."));},55000);
+ pending.set(id,{resolve,reject,timer});window.parent.postMessage({jsonrpc:"2.0",id,method,params},"*");
+});
+window.addEventListener("message",event=>{
+ if(event.source!==window.parent)return;const msg=event.data;if(!msg||msg.jsonrpc!=="2.0")return;
+ if(typeof msg.id==="number"&&pending.has(msg.id)){const p=pending.get(msg.id);pending.delete(msg.id);clearTimeout(p.timer);msg.error?p.reject(new Error(msg.error.message??"Tool call failed.")):p.resolve(msg.result);return;}
+ if(msg.method==="ui/notifications/tool-result")receive(msg.params);
+});
+const local=window.parent===window;
+let ready=Promise.resolve();
+if(local){
+ ready=fetch("/api/demo").then(r=>{if(!r.ok)throw Error("Unable to load fixture audit.");return r.json();}).then(receive).catch(e=>{$("loading").textContent=e.message;});
+}else{
+ ready=rpc("ui/initialize",{appInfo:{name:"copyproof-report",version:"0.1.1"},appCapabilities:{},protocolVersion:"2026-01-26"}).then(()=>notify("ui/notifications/initialized",{})).catch(()=>{$("loading").textContent="Unable to connect to the MCP host."});
+}
+$("rerun").onclick=async()=>{
+ if(running||!report)return;running=true;render();$("run-status").classList.remove("is-error");$("run-status").textContent="Running checks…";
+ try{
+   await ready;
+   if(local){const resp=await fetch("/api/demo");if(!resp.ok)throw Error("Audit failed.");receive(await resp.json());}
+   else{const demo=report.mode==="demo";const result=await rpc("tools/call",{name:demo?"run_demo_audit":"audit_website",arguments:demo?{}:report.input});if(!receive(result))throw Error(result?.content?.[0]?.text??"No audit returned.");}
+ }catch(e){$("run-status").classList.add("is-error");$("run-status").textContent=e.message??"Audit failed.";}finally{running=false;render();}
+};
+</script>
+</body>
+</html>
