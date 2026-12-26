@@ -1,4 +1,4 @@
-name: Copyproof security and Linux isolation
+name: Copyproof HTML-only release verification
 
 on:
   pull_request:
@@ -16,6 +16,7 @@ on:
       - '.github/workflows/copyproof-verification.yml'
   push:
     branches:
+      - 'release/**'
       - 'codex/**'
     paths:
       - 'src/**'
@@ -76,16 +77,15 @@ jobs:
             --file Dockerfile --tag "$IMAGE" . \
             2>&1 | tee ci-artifacts/docker-build.txt
 
-      # No privileged mode, additional capabilities, host network, security-profile
-      # overrides, sysctl changes, skipped probes, or ordinary-browser fallback.
-      # A namespace denial is a failed verification, including on hosted runners.
-      - name: Run full suite including all Linux browser isolation tests
+      # HTML-only parsing needs no browser or nested namespaces. Keep Docker's
+      # security policies and explicit resource quotas; never skip parser probes.
+      - name: Run HTML-only regressions and bounded-parser security tests
         run: |
           set -euo pipefail
           docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
-            "$IMAGE" npm test 2>&1 | tee ci-artifacts/linux-tests.txt
+            --memory=512m --cpus=2 --pids-limit=128 "$IMAGE" npm test 2>&1 | tee ci-artifacts/linux-tests.txt
 
-      # Run even when isolation tests fail. Known findings stay visible and fail
+      # Run even when isolation tests fail. Any findings stay visible and fail
       # the job; there is no severity exemption or ignored audit exit status.
       - name: Audit complete dependency tree
         if: ${{ always() && steps.build.outcome == 'success' }}

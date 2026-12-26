@@ -12,7 +12,7 @@ jsdom's maintainers do not classify all performance/ReDoS hazards as security bu
 
 Fetched HTML is passed only to `new JSDOM(html, fixedOptions)`, never fromURL/fromFile. `runScripts` and `resources` are explicitly undefined: jsdom's inert defaults, not "dangerously", "outside-only" or "usable". No caller can supply parser options. Event handlers and inline/external scripts are not executed, and stylesheets, images, frames, imports and file resources are not loaded. Window fetch, XMLHttpRequest and WebSocket entry points are disabled as additional defense. No eval, DOM insertion or jQuery AJAX API is invoked on page content. Only source attributes and text are compared. The DOM is closed after each page.
 
-This inert configuration applies to parsing a browser snapshot too. Experimental Playwright page execution remains a separate, explicitly chosen acquisition mode with unchanged OS network isolation; jsdom never executes its scripts again.
+This candidate does not include browser acquisition. The separate experimental branch applies the same inert parser to browser snapshots while preserving its mandatory OS network isolation.
 
 ## Enforced limits
 

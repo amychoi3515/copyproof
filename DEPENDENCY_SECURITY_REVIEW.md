@@ -1,11 +1,9 @@
-# Dependency security review: parser migration
+# HTML-only dependency security gate
 
-Cheerio, cheerio-select, css-select, css-what, domutils and htmlparser2 have been removed from the installed tree, together with their cross-major overrides. Pinned jsdom 31.3.0 is now a production dependency; jQuery 4.1.0's slim selector factory preserves positional-selector compatibility without the old DOM dependency chain.
+Cheerio, cheerio-select, css-select, css-what, domutils and htmlparser2 are removed, together with their cross-major overrides. The previous five high npm package findings are resolved by removing that dependency chain. Playwright/playwright-core are also absent from this HTML-only release candidate; browser acquisition is preserved separately on the experimental branch.
 
-`npm run audit:security` runs full and production-only npm audits. Both currently report zero vulnerabilities; zero unresolved high/critical findings are mandatory, and the command is stricter by failing on any npm finding. No advisories are suppressed or reclassified. Check again for every release: an audit is a current database check, not proof of absence of vulnerabilities.
+The maintained parser is pinned jsdom 31.3.0 with jQuery 4.1.0's slim selector factory for compatibility. Both full and production-only npm audits currently report zero vulnerabilities. `npm run audit:security` reruns both and fails on any npm finding: no ignored advisory, accepted high/critical finding, forced downgrade or severity exception is present. A future high/critical finding blocks the release.
 
-See [PARSER_SECURITY.md](PARSER_SECURITY.md) for the jsdom evaluation, exact inert configuration, resource bounds, watchdog/heap tests and limits of the security claims. In particular, no independent certification of jsdom 31.3.0 is claimed. Node worker heap bounds are not an absolute RSS or OS sandbox guarantee.
+See [PARSER_SECURITY.md](PARSER_SECURITY.md) for the application-specific audit, inert configuration and independently enforced bounds. No independent certification of jsdom 31.3.0 is claimed; a zero npm result and targeted review do not prove absence of vulnerabilities. jsdom's upstream performance threat model is why the verifier uses disposable workers, heap bounds and a hard parent watchdog.
 
-The previous five high package findings were caused by domutils and its parent packages. They are resolved by removing that chain, rather than forcing an incompatible domutils major upgrade or downgrading Cheerio.
-
-This branch keeps experimental Playwright rendering and its mandatory bubblewrap/Seatbelt network controls. The prior Linux Docker run denied namespace creation; migration of the DOM verifier does not resolve that host/runtime limitation. Browser rendering remains experimental and fails closed if isolation cannot start. A separate HTML-only release candidate excludes Playwright and browser acquisition entirely. No branch is merged into main or deployed by this work.
+Actual local and GitHub Docker results are recorded in TEST_RESULTS.md. The release workflow has no deployment, merge, image-push or production-secret step.

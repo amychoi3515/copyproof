@@ -35,7 +35,7 @@ export async function audit(raw:AuditInput, fetchPage:FetchPage, mode:Report["mo
   const summary={total:results.length,pass:0,discrepancy:0,not_found:0,unable:0};
   for(const result of results) summary[result.status]++;
   return {id:randomUUID(),title:input.title,mode,rendering:input.rendering,createdAt:new Date().toISOString(),summary,results,input,
-    limitations:[input.rendering==="browser"?"Checks inspect a bounded browser DOM snapshot at 1280 × 900 after network idle and a short settle period; later updates, interaction, shadow DOM, frames and workers are unsupported.":"Checks inspect server-returned HTML, not browser-rendered JavaScript or computed CSS.",
+    limitations:["HTML-only checks inspect server-returned source with scripts and external resources disabled; they do not verify JavaScript-rendered content or computed CSS.",
     "Text comparison is case-sensitive, with Unicode NFC and whitespace normalization.",
     "Link checks verify href values, not destination health or interaction behavior.",
     "A not-found or unable result requires human review; this is not a certification."]};

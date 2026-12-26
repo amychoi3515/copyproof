@@ -45,18 +45,12 @@ test("report UI renders fixture result and supports filters, search, export and 
  }finally{dom.window.close();}
 });
 
-test("report and CSV clearly label browser-rendered evidence in the monochrome UI",async()=>{
+test("HTML-only report rejects browser evidence instead of mislabeling it",async()=>{
  const report=await demoAudit();
- report.mode="live";report.rendering="browser";
- report.results.forEach(r=>{r.source="browser";});
- const dom=await renderResponses([{report}]);
+ const dom=await renderResponses([{report:{...report,mode:"live",rendering:"browser",results:report.results.map(r=>({...r,source:"browser"}))}}]);
  try{
-  const doc=dom.window.document;
-  assert.match(doc.querySelector("#mode")!.textContent!,/Browser-rendered/);
-  assert.match(doc.querySelector(".note")!.textContent!,/Browser-rendered DOM/);
-  doc.querySelector<HTMLButtonElement>("#export")!.click();await delay(20);
-  assert.match(doc.querySelector<HTMLTextAreaElement>("#csv")!.value,/"source"/);
-  assert.match(doc.querySelector<HTMLTextAreaElement>("#csv")!.value,/"browser"/);
+  assert.match(dom.window.document.querySelector("#loading")!.textContent!,/Unable to read audit results/);
+  assert.equal(dom.window.document.querySelector<HTMLElement>("#app")!.hidden,true);
  }finally{dom.window.close();}
 });
 

@@ -1,9 +1,13 @@
-# Parser migration verification
+# HTML-only release candidate verification
 
-The jsdom migration preserves the existing HTML/MCP/report contract and keeps browser acquisition on this experimental branch. The original published browser branch is unchanged.
+Version 0.2.1-rc.1, derived on a separate release branch from the jsdom parser migration. The original browser experimental branch remains intact. No main merge or Render deployment is authorized.
 
-Security parser tests pass: inert scripts/handlers/resources, surrogate and malformed-HTML behavior, positional selector compatibility, duplicate-ID ambiguity, byte/node/template/depth caps, deadline termination, parent event-loop responsiveness, capacity recovery, worker OOM/crash containment and refusal of host heap overrides.
+The regression suite retains HTML comparison, normalization, selector uniqueness, links/base/locale checks, SSRF/DNS-pinned fetching, MCP tools/resources, demo totals and monochrome report interactions. Browser-mode tests are retained on the experimental branch; this candidate instead verifies explicit browser rejection in the schema/MCP/report, even with the old enable environment flag set.
 
-Full and production-only npm audits report zero vulnerabilities. The complete experimental suite and the separate HTML-only release candidate are tested independently; final counts and CI links will be recorded after those runs.
+Parser security tests cover inert infinite-loop scripts, handlers and HTTP/file references; a zero-hit HTTP sentinel; malformed HTML and surrogate pairs; selector compatibility and duplicate IDs; byte/node/template/depth caps; watchdog termination, event-loop responsiveness, concurrency recovery, worker heap exhaustion/crash and host heap-override rejection.
 
-Generated logs, caches, screenshots, browser downloads and build output are excluded from Git. No secrets, main merge or Render deployment are included.
+A migration-only differential check matched the old verifier on 63 comparisons of status, observed value, evidence and notes. The demo still expects 5 pass, 3 discrepancy, 1 not found, 0 unable.
+
+Local clean dependency installation and the complete Node 24.16.0/macOS suite passed: **32 passed, 0 failed, 0 skipped**. Full and production-only npm audits both report **zero vulnerabilities** (zero high/critical). The release workflow was validated with actionlint 1.7.12.
+
+The GitHub Docker verification run is pending. Its actual result and the Node 22 compatibility result will be recorded after completion. Generated logs/artifacts are excluded from Git. No main merge, Render deployment or GitHub release publication is part of this candidate.

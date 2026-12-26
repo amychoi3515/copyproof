@@ -254,7 +254,7 @@ const mode=document.querySelector(".filters");
 function render(){
  if(!report)return;
  $("loading").hidden=true;$("app").hidden=false;
- $("mode").textContent=report.mode==="demo"?"Fixture · HTML-only":report.rendering==="browser"?"Live · Browser-rendered":"Live · HTML-only";
+ $("mode").textContent=report.mode==="demo"?"Fixture · HTML-only":"Live · HTML-only";
  $("title").textContent=report.title;
  const pages=new Set(report.results.map(r=>r.url)).size;
  $("verified-total").textContent=String(report.summary.pass).padStart(2,"0");
@@ -278,7 +278,7 @@ function render(){
    for(const [label,value] of [["Approved",r.expected],["Observed",r.observed??"No reliable value captured"]]){
      const cell=el("div",null,"cell");cell.append(el("div",label,"cell-label"),el("div",value,"value"));comparisons.append(cell);
    }
-   item.append(comparisons,el("p",(r.source==="browser"?"Browser-rendered DOM · ":r.source==="html"?"HTML-only · ":"Unable to capture · ")+r.note,"note"));
+   item.append(comparisons,el("p",(r.source==="html"?"HTML-only · ":"Unable to capture · ")+r.note,"note"));
    if(r.evidence||r.finalUrl){const details=el("details",null,"evidence");details.open=expanded.has(r.id);details.addEventListener("toggle",()=>{if(details.isConnected){if(details.open)expanded.add(r.id);else expanded.delete(r.id);}});details.append(el("summary","Source evidence"));if(r.evidence)details.append(el("pre",r.evidence));if(r.finalUrl)details.append(el("div","Fetched: "+r.finalUrl));if(r.fetchedAt)details.append(el("div",new Date(r.fetchedAt).toLocaleString()));item.append(details);}
    return item;
  }));
@@ -300,12 +300,12 @@ $("export").onclick=async()=>{
 };
 function validReport(next){
  if(!next||typeof next.title!=="string"||!Number.isFinite(Date.parse(next.createdAt)))return false;
- if(!["demo","live"].includes(next.mode)||!["html","browser"].includes(next.rendering)||!Array.isArray(next.results)||!next.summary)return false;
+ if(!["demo","live"].includes(next.mode)||next.rendering!=="html"||!Array.isArray(next.results)||!next.summary)return false;
  if(!Array.isArray(next.limitations)||!next.limitations.every(t=>typeof t==="string"))return false;
  if(next.mode==="live"&&(!next.input||!Array.isArray(next.input.checks)))return false;
  if(!next.results.every(r=>r&&Object.hasOwn(labels,r.status)&&Object.hasOwn(kinds,r.kind)
    &&["id","label","url","expected","note"].every(k=>typeof r[k]==="string")
-   &&[null,"html","browser"].includes(r.source)
+   &&[null,"html"].includes(r.source)
    &&["observed","evidence","finalUrl","fetchedAt"].every(k=>r[k]===null||typeof r[k]==="string")))return false;
  if(!["total",...Object.keys(labels)].every(k=>Number.isInteger(next.summary[k])&&next.summary[k]>=0))return false;
  return next.summary.total===next.results.length&&Object.keys(labels).every(s=>next.summary[s]===next.results.filter(r=>r.status===s).length);
@@ -338,7 +338,7 @@ let ready=Promise.resolve();
 if(local){
  ready=fetch("/api/demo").then(r=>{if(!r.ok)throw Error("Unable to load fixture audit.");return r.json();}).then(result=>{if(!receive(result))throw Error("Unable to read audit results. Reload to try again.");}).catch(e=>{$("loading").textContent=e.message;});
 }else{
- ready=rpc("ui/initialize",{appInfo:{name:"copyproof-report",version:"0.2.1-experimental.1"},appCapabilities:{},protocolVersion:"2026-01-26"}).then(()=>notify("ui/notifications/initialized",{})).catch(()=>{$("loading").textContent="Unable to connect to the MCP host."});
+ ready=rpc("ui/initialize",{appInfo:{name:"copyproof-report",version:"0.2.1-rc.1"},appCapabilities:{},protocolVersion:"2026-01-26"}).then(()=>notify("ui/notifications/initialized",{})).catch(()=>{$("loading").textContent="Unable to connect to the MCP host."});
 }
 $("rerun").onclick=async()=>{
  if(running||!report)return;running=true;render();$("run-status").classList.remove("is-error");$("run-status").textContent="Running checks…";

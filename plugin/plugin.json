@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "copyproof",
-  "version": "0.2.1-experimental.1",
-  "description": "Verify approved website copy, links and locales against authorized HTML or isolated browser-rendered DOM, with structured evidence.",
+  "version": "0.2.1-rc.1",
+  "description": "Verify approved copy, links and locales against authorized HTML with inert resource-limited parsing.",
   "author": {
     "name": "Amy Choi"
   },
@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "Copyproof",
         "shortDescription": "Verify approved website copy",
-        "longDescription": "Copyproof verifies approved text, exact scoped copy, link destinations and declared page language on authorized public websites. Choose HTML-only extraction or isolated Playwright browser rendering for JavaScript content. Evidence identifies its source; rendering failures are unable to verify. It does not test link health or certify completeness.",
+        "longDescription": "Copyproof HTML-only release candidate verifies approved text, scoped copy, links and declared locales on authorized public pages. Script execution and external resource loading are disabled. A bounded jsdom worker returns unable on timeout or resource exhaustion. JavaScript rendering remains experimental on a separate branch.",
         "developerName": "Amy Choi",
         "category": "Productivity",
         "capabilities": [

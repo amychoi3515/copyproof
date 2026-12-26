@@ -17,7 +17,7 @@ const errorResult = (check:Check, id:string, note:string):Result => ({...baseRes
 
 function compare(check:Check, page:Page, id:string, document:Document, select:(selector:string)=>Element[], mayBeDynamic:boolean): Result {
   const base = {...baseResult(check,id), finalUrl:page.finalUrl, fetchedAt:page.fetchedAt,source:page.source??"html"};
-  const source=page.source==="browser"?"browser-rendered DOM":"fetched HTML";
+  const source="fetched HTML";
   const outcome = (status:Result["status"], note:string, observed:string|null=null, evidence:string|null=null):Result =>
     ({...base,status,note,observed:observed===null?null:clamp(observed,1200),evidence:evidence===null?null:clamp(evidence)});
   const body=document.body;
@@ -79,8 +79,8 @@ function compare(check:Check, page:Page, id:string, document:Document, select:(s
     const start=Math.max(0,index-65), end=Math.min(actual.length,index+expected.length+65);
     return outcome("pass",`Approved literal text was found in the ${source}.`,expected,(start?"…":"")+actual.slice(start,end)+(end<actual.length?"…":""));
   }
-  if(page.source!=="browser"&&!check.selector && actual.length<45 && mayBeDynamic) return outcome("unable","Very little readable HTML was available; the page may need JavaScript rendering.");
-  return outcome("not_found",page.source==="browser"?"Approved literal text was not found in this browser DOM snapshot; later or interactive content was not tested.":"Approved literal text was not found in the fetched HTML. This is not proof it is absent from a JavaScript-rendered page.",check.selector?actual:null,check.selector?actual:null);
+  if(!check.selector && actual.length<45 && mayBeDynamic) return outcome("unable","Very little readable HTML was available; the page may need JavaScript rendering.");
+  return outcome("not_found","Approved literal text was not found in the fetched HTML. This is not proof it is absent from a JavaScript-rendered page.",check.selector?actual:null,check.selector?actual:null);
 }
 
 

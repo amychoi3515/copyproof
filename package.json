@@ -1,19 +1,17 @@
 {
   "name": "copyproof",
-  "version": "0.2.1-experimental.1",
-  "description": "Deterministic website content verification with MCP",
+  "version": "0.2.1-rc.1",
+  "description": "HTML-only content verification with inert bounded jsdom and MCP",
   "main": "dist/src/server.js",
   "directories": {
     "test": "tests"
   },
   "scripts": {
-    "test": "npm run build && PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.browsers} node --test --test-concurrency=1 dist/tests/*.test.js",
+    "test": "npm run build && node --test --test-concurrency=1 dist/tests/*.test.js",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/server.js",
     "dev": "npm run build && npm start",
     "test:unit": "npm run build && node --test dist/tests/audit.test.js dist/tests/contrast.test.js dist/tests/egress.test.js dist/tests/mcp.test.js dist/tests/parser-security.test.js dist/tests/ui.test.js",
-    "test:browser": "npm run build && PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.browsers} node --test --test-concurrency=1 dist/tests/browser.test.js dist/tests/isolation.test.js",
-    "browser:install": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.browsers} playwright install chromium",
     "audit:security": "npm audit && npm audit --omit=dev"
   },
   "keywords": [],
@@ -26,7 +24,6 @@
     "ipaddr.js": "^2.5.0",
     "jquery": "4.1.0",
     "jsdom": "31.3.0",
-    "playwright": "1.66.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

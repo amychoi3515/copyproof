@@ -16,21 +16,21 @@ export const checkSchema = z.discriminatedUnion("kind", [
 ]);
 export const auditInput = z.object({
   title:z.string().trim().min(1).max(120),
-  rendering:z.enum(["html","browser"]).default("html").describe("HTML-only extraction (default) or isolated browser rendering. Browser failures return unable; no silent fallback."),
+  rendering:z.literal("html").default("html").describe("HTML-only release candidate. JavaScript and external resource loading are disabled; browser rendering is available only on the experimental branch."),
   checks:z.array(checkSchema).min(1).max(20),
 });
 export type Check = z.infer<typeof checkSchema>;
 export type AuditInput = z.input<typeof auditInput>;
-export type Page = {url:string; finalUrl:string; html:string; fetchedAt:string;source?:"html"|"browser"};
+export type Page = {url:string; finalUrl:string; html:string; fetchedAt:string;source?:"html"};
 export type FetchPage = (url:string) => Promise<Page>;
 export const resultSchema = z.object({
   id:z.string(), label:z.string(), url:z.string(), kind:z.enum(["text","exact_text","link","language"]),
   expected:z.string(), observed:z.string().nullable(), status:z.enum(["pass","discrepancy","not_found","unable"]),
   evidence:z.string().nullable(), note:z.string(), finalUrl:z.string().nullable(), fetchedAt:z.string().nullable(),
-  source:z.enum(["html","browser"]).nullable(),
+  source:z.literal("html").nullable(),
 });
 export const reportSchema = z.object({
-  id:z.string(), title:z.string(), mode:z.enum(["live","demo"]), rendering:z.enum(["html","browser"]), createdAt:z.string(),
+  id:z.string(), title:z.string(), mode:z.enum(["live","demo"]), rendering:z.literal("html"), createdAt:z.string(),
   summary:z.object({total:z.number().int(),pass:z.number().int(),discrepancy:z.number().int(),not_found:z.number().int(),unable:z.number().int()}),
   results:z.array(resultSchema), limitations:z.array(z.string()), input:auditInput
 });
