@@ -98,6 +98,18 @@ jobs:
           docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
             "$IMAGE" npm run audit:security 2>&1 | tee ci-artifacts/npm-audit.txt
 
+      - name: Build and smoke-test final runtime image without deployment
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 --target runtime --file Dockerfile \
+            --tag "$IMAGE-runtime" . 2>&1 | tee ci-artifacts/runtime-build.txt
+          container="copyproof-runtime-${{ github.run_id }}-${{ github.run_attempt }}"
+          trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+          docker run --detach --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
+            --memory=512m --cpus=2 --pids-limit=128 --name "$container" "$IMAGE-runtime"
+          docker exec -i "$container" node --input-type=module < scripts/runtime-smoke.mjs \
+            2>&1 | tee ci-artifacts/runtime-smoke.txt
+
       - name: Preserve build, test and audit evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
