@@ -1,9 +1,19 @@
-# Parser migration verification
+# Experimental parser migration verification
 
-The jsdom migration preserves the existing HTML/MCP/report contract and keeps browser acquisition on this experimental branch. The original published browser branch is unchanged.
+Version: 0.2.1-experimental.1. This branch replaces Cheerio with inert, bounded jsdom workers while retaining Playwright and every existing browser network control. The original published browser branch is unchanged. The separate HTML-only candidate is [release/v0.2.1-html-rc.1](https://github.com/amychoi3515/copyproof/tree/release/v0.2.1-html-rc.1).
 
-Security parser tests pass: inert scripts/handlers/resources, surrogate and malformed-HTML behavior, positional selector compatibility, duplicate-ID ambiguity, byte/node/template/depth caps, deadline termination, parent event-loop responsiveness, capacity recovery, worker OOM/crash containment and refusal of host heap overrides.
+## Actual local results
 
-Full and production-only npm audits report zero vulnerabilities. The complete experimental suite and the separate HTML-only release candidate are tested independently; final counts and CI links will be recorded after those runs.
+- Complete Node 24.16.0/macOS suite: **39 passed, 0 failed, 0 skipped**, including positive JavaScript/CDN/redirect rendering, direct OS TCP/UDP and Chromium bypass tests, MCP and report regressions.
+- Full and production-only npm audits: **zero vulnerabilities**.
+- Differential comparison against the old verifier: **63 matched comparisons** of status, observed value, evidence and notes.
+- Parser security checks pass: inert scripts/handlers/resources; malformed HTML/surrogates; positional selectors and duplicate-ID ambiguity; bytes/nodes/template/depth limits; watchdog/event-loop/capacity recovery; worker OOM/crash and host heap-override rejection.
+- Earlier local concurrent-load runs hit existing browser/parser deadlines. A focused browser/MCP recheck passed 7/7 and the final complete sequential run passed 39/39 without raising deadlines. Complex pages or overloaded hosts can correctly return unable.
 
-Generated logs, caches, screenshots, browser downloads and build output are excluded from Git. No secrets, main merge or Render deployment are included.
+## Linux release distinction
+
+The [HTML-only candidate Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51872575073) passed all 32 tests and full/production zero-finding audits under CPU/memory/PID quotas. Its shared HTML engine/parser checks also passed 19/19 on Node 22.22.2.
+
+This experimental branch retains mandatory bubblewrap namespaces. The earlier browser Linux container denied namespace creation; a parser migration does not remove that runtime requirement. The new branch's Linux run will record its actual result separately. No ordinary-browser fallback, privileged flag, relaxed host profile or skipped isolation probe is introduced.
+
+Generated logs, browser downloads, build output and credentials are excluded from Git. No main merge, Render deployment or public release publication is performed.

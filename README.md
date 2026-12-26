@@ -1,4 +1,4 @@
-# Copyproof 0.2.0 — content verification
+# Copyproof 0.2.1-experimental.1 — content verification
 
 Copyproof checks explicitly approved website content against independently fetched HTML or an isolated Playwright browser DOM. It is an actual TypeScript MCP server, not a chatbot simulation. ChatGPT (or another MCP host) translates an approved reference into structured checks; Copyproof executes deterministic comparisons and returns a model-readable report plus an interactive MCP Apps UI.
 
