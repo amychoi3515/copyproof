@@ -6,6 +6,6 @@ The maintained parser is pinned jsdom 31.3.0 with jQuery 4.1.0's slim selector f
 
 See [PARSER_SECURITY.md](PARSER_SECURITY.md) for the application-specific audit, inert configuration and independently enforced bounds. No independent certification of jsdom 31.3.0 is claimed; a zero npm result and targeted review do not prove absence of vulnerabilities. jsdom's upstream performance threat model is why the verifier uses disposable workers, heap bounds and a hard parent watchdog.
 
-The [actual GitHub Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51872575073) passed all 32 tests and both audits with zero vulnerabilities. Actual local and GitHub results are recorded in TEST_RESULTS.md. The release workflow has no deployment, merge, image-push or production-secret step.
+The [actual GitHub Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51874501929) passed all 32 tests and both audits with zero vulnerabilities. Actual local and GitHub results are recorded in TEST_RESULTS.md. The release workflow has no deployment, merge, image-push or production-secret step.
 
 The direct css-what dependency is the patched 8.1.0 release, not the formerly vulnerable 6.x leaf. Its AST validates the legacy pseudo-class set and preserves :matches through its selector hook; a bounded selector hook preserves :icontains. Previously unsupported state pseudo-classes still return unable. No Cheerio DOM dependency or npm override is restored.

@@ -13,7 +13,7 @@ docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
   --memory=512m --cpus=2 --pids-limit=128 copyproof-html:verify
 ```
 
-CI runs the same Docker target, all retained HTML/MCP/UI and parser-security regressions, and full/production npm audits. It does not grant privileges, change host security policies, push images or use deployment secrets. Any audit finding fails the security gate; zero high/critical findings are mandatory. Generated evidence is attached to the GitHub run, not committed. The [actual GitHub run](https://github.com/amychoi3515/copyproof/actions/runs/51872575073) passed the image build, all 32 tests and both zero-finding audits. See TEST_RESULTS.md for detailed evidence.
+CI runs the same Docker target, all retained HTML/MCP/UI and parser-security regressions, and full/production npm audits. It does not grant privileges, change host security policies, push images or use deployment secrets. Any audit finding fails the security gate; zero high/critical findings are mandatory. Generated evidence is attached to the GitHub run, not committed. The [actual GitHub run](https://github.com/amychoi3515/copyproof/actions/runs/51874501929) passed the image build, all 32 tests and both zero-finding audits. See TEST_RESULTS.md for detailed evidence.
 
 ## Runtime constraints
 
