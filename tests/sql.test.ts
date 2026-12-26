@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { PGlite } from "@electric-sql/pglite";
+import { testDatabase } from "./sql-database.js";
 import { userA,userB,clientId,config } from "./auth-fixture.js";
 const id1="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",id2="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",hash="a".repeat(64);
 
-test("PostgreSQL migration enforces tenant RLS, RPC grants, expiring one-use proof, races and revocation",{timeout:60_000},async()=>{
- const db=new PGlite();
+test("PostgreSQL migration enforces tenant RLS, RPC grants, expiring one-use proof, races and revocation",{timeout:60_000},async(t)=>{
+ const {db,backend}=await testDatabase();
+ t.diagnostic("RLS database backend: "+backend);
  try{
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create role supabase_auth_admin;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$ select (current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid $$;create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;grant usage on schema auth to authenticated;grant execute on all functions in schema auth to authenticated;insert into auth.users values ('${userA}'),('${userB}');`);
  await db.exec(await readFile("supabase/migrations/202612250001_domain_authorization.sql","utf8"));

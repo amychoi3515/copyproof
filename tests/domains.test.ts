@@ -55,6 +55,7 @@ test("Live audits enforce tenant ownership, exact hosts, operator ceiling and re
  authorize();const dnsRevoke=new DomainAuthorization(store,[],(hosts,opts)=>f.factory(hosts,opts,async()=>{store.records.get(id)!.verified=false;return [{address:"93.184.215.14",family:4}];}));session=await dnsRevoke.fetcher(u);await assert.rejects(session.fetchPage("https://fixture.example/page"));assert.equal(f.calls.length,0);
  authorize();session=await domains.fetcher(u);f.onRequest=()=>{store.records.get(id)!.verified=false;};await assert.rejects(session.fetchPage("https://fixture.example/page"));await assert.rejects(session.assertCurrent());
  f.onRequest=undefined;authorize();session=await domains.fetcher(u);assert.match((await session.fetchPage("https://fixture.example/page")).html,/Approved/);store.records.get(id)!.verified=false;await assert.rejects(session.assertCurrent());
+ authorize();const expiring={...u};session=await domains.fetcher(expiring);store.onHosts=()=>{expiring.expiresAt=Date.now()-1;};await assert.rejects(session.fetchPage("https://fixture.example/page"));
  authorize();session=await domains.fetcher({...u,expiresAt:Date.now()-1});await assert.rejects(session.fetchPage("https://fixture.example/page"));await assert.rejects(session.assertCurrent());
  }finally{await f.close();}
 });

@@ -86,8 +86,37 @@ jobs:
       - name: Run HTML, OAuth, domain proof and PostgreSQL RLS security tests
         run: |
           set -euo pipefail
+          network="copyproof-tests-${{ github.run_id }}-${{ github.run_attempt }}"
+          database="copyproof-db-${{ github.run_id }}-${{ github.run_attempt }}"
+          db_password=$(openssl rand -hex 32)
+          echo "::add-mask::$db_password"
+          trap 'docker rm -f "$database" >/dev/null 2>&1 || true; docker network rm "$network" >/dev/null 2>&1 || true' EXIT
+          docker network create --internal "$network"
+          # A real disposable PostgreSQL service avoids the embedded WASM
+          # compiler's high RSS. Keep the application quota/security unchanged.
+          # No host ports, Internet route or persistent data; non-root DB too.
+          docker run --detach --rm --user postgres --cap-drop=ALL --security-opt=no-new-privileges \
+            --memory=512m --cpus=1 --pids-limit=128 --network "$network" \
+            --network-alias copyproof-test-db --name "$database" \
+            --env POSTGRES_PASSWORD="$db_password" --env POSTGRES_DB=copyproof_test \
+            postgres:17-bookworm -c shared_buffers=32MB -c max_connections=20
+          ready=false
+          for attempt in {1..50}; do
+            if docker exec "$database" pg_isready -U postgres -d copyproof_test >/dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 0.2
+          done
+          if [[ "$ready" != true ]]; then docker logs "$database"; exit 1; fi
           docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
-            --memory=512m --cpus=2 --pids-limit=128 "$IMAGE" npm test 2>&1 | tee ci-artifacts/linux-tests.txt
+            --memory=512m --cpus=2 --pids-limit=128 --network "$network" \
+            --env COPYPROOF_TEST_DATABASE_DISPOSABLE=yes \
+            --env COPYPROOF_TEST_DATABASE_URL="postgresql://postgres:$db_password@copyproof-test-db:5432/copyproof_test" \
+            "$IMAGE" sh -c 'npm test; result=$?;
+              if [ -r /sys/fs/cgroup/memory.events ]; then cat /sys/fs/cgroup/memory.events; fi;
+              if [ -r /sys/fs/cgroup/memory.peak ]; then cat /sys/fs/cgroup/memory.peak; fi;
+              exit "$result"' 2>&1 | tee ci-artifacts/linux-tests.txt
 
       # Run even when isolation tests fail. Any findings stay visible and fail
       # the job; there is no severity exemption or ignored audit exit status.

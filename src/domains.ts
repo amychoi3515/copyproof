@@ -86,14 +86,16 @@ export class DomainAuthorization {
    const hosts=(await this.store.hosts(u)).map(canonicalHost).filter(h=>!this.ceiling.length||this.ceiling.includes(h));
    const used=new Set<string>();
    const guard=async(url:URL)=>{
-     if(u.expiresAt<=Date.now()||!hosts.includes(url.hostname)||!(await this.store.hosts(u)).includes(url.hostname))throw Error("Domain authorization expired, was revoked or belongs to another user.");
+     if(u.expiresAt<=Date.now()||!hosts.includes(url.hostname))throw Error("Domain authorization expired or belongs to another user.");
+     const current=await this.store.hosts(u);
+     if(u.expiresAt<=Date.now()||!current.includes(url.hostname))throw Error("Domain authorization expired, was revoked or belongs to another user.");
      used.add(url.hostname);
    };
    const fetchPage=createFetcher(hosts,()=>this.egress(hosts,{guard}));
    return {fetchPage,assertCurrent:async()=>{
      if(u.expiresAt<=Date.now())throw Error("Session expired during audit; no evidence returned.");
      const current=await this.store.hosts(u);
-     if([...used].some(h=>!current.includes(h)))throw Error("Domain authorization changed during audit; no evidence returned.");
+     if(u.expiresAt<=Date.now()||[...used].some(h=>!current.includes(h)))throw Error("Domain authorization changed during audit; no evidence returned.");
    }};
  }
 }

@@ -20,9 +20,15 @@ The actual HTTP/MCP client tests exercise discovery, public widget/demo, OAuth t
 
 Proof tests exercise fixed HTTPS `.well-known` paths, hashed high-entropy tokens, owner binding, one-use success, redirects, wrong MIME/status/contents, compression, invalid encoding, 4 KiB limits, deadlines, private/mixed DNS, pinning, exact-host/operator ceilings and revocation around DNS/download/report delivery.
 
-PGlite runs the supplied migration in PostgreSQL with Supabase-role/auth helper stubs. Tests execute cross-user RLS, forbidden writes/private columns, RPC grants, bad/replayed/expired/consumed proofs, lease/attempt limits, replacement and revocation races, expired verified-domain denial, hook client/audience mapping, and independent hourly challenge/domain-record quotas. This is SQL/RLS evidence; it does not simulate GoTrue or hosted PostgREST.
+The same SQL suite runs the supplied migration in a real PostgreSQL server in Linux CI, with a PGlite fallback locally; Supabase roles/auth helpers are bootstrapped explicitly. Tests execute cross-user RLS, forbidden writes/private columns, RPC grants, bad/replayed/expired/consumed proofs, lease/attempt limits, replacement and revocation races, expired verified-domain denial, hook client/audience mapping, and independent hourly challenge/domain-record quotas. This is SQL/RLS evidence; it does not simulate GoTrue or hosted PostgREST.
 
 Existing HTML extraction, selector compatibility, language/link/NFC rules, inert parser/watchdog/heap failure, SSRF/redirect/response budgets, demo totals and monochrome report tests remain intact. Experimental browser code and isolation tests are preserved on their separate branch.
+
+## Initial Linux finding and test harness correction
+
+Runs [51878793196](https://github.com/amychoi3515/copyproof/actions/runs/51878793196) and [51878945418](https://github.com/amychoi3515/copyproof/actions/runs/51878945418) built successfully and passed 49/50 tests, but the embedded PostgreSQL test process terminated during initialization under the 512 MiB application container quota. Both audits had zero findings. Local profiling of PGlite with smaller caches still reached approximately 829 MiB peak RSS; reducing its WASM initial memory below 128 MiB is unsupported.
+
+Linux CI now executes the identical SQL assertions against a real, non-root PostgreSQL 17 container with its own 512 MiB / 1 CPU / 128 PID quota. It shares only an internal Docker test network, with no host ports, Internet route or persistent data. The application keeps its original 512 MiB / 2 CPU / 128 PID quota, dropped capabilities and no-new-privileges policy. No security assertion is skipped, no application/parser limit is raised, and the synthetic database is destroyed at the end. Memory-event/peak evidence is included in test artifacts. Local PGlite remains a convenience fallback, not a production dependency.
 
 ## Unperformed remote acceptance checks
 

@@ -33,7 +33,9 @@
     "@electric-sql/pglite": "^0.6.4",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "esbuild": "^0.28.2",
+    "pg": "^8.23.1",
     "typescript": "^5.9.3"
   },
   "engines": {
