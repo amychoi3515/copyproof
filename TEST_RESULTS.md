@@ -1,3 +1,5 @@
+> For the Supabase/domain-authorization feature branch, see [DOMAIN_AUTH_TEST_RESULTS.md](DOMAIN_AUTH_TEST_RESULTS.md): 50 Linux tests, both zero-finding audits and final runtime smoke passed. The results below describe the unchanged base HTML release candidate.
+
 # HTML-only release candidate verification
 
 Version 0.2.1-rc.1, derived on a separate release branch from the jsdom parser migration. The original browser experimental branch remains intact. No main merge or Render deployment is authorized.

@@ -2,6 +2,26 @@
 
 Feature branch: `codex/supabase-domain-authorization`. Base: `release/v0.2.1-html-rc.1` at `2c98667`. No main merge, database provisioning or deployment performed.
 
+## Linux verification — passed
+
+GitHub Actions run [51879493427](https://github.com/amychoi3515/copyproof/actions/runs/51879493427), source commit `69b8124d7ef3be0923e8e3926c3792690cb6a1fb`, completed successfully December 26, 2026 UTC.
+
+| Gate | Actual result |
+| --- | --- |
+| Linux amd64 verification Docker image | Build passed |
+| Complete regression/security suite | **50 passed, 0 failed, 0 skipped** in 31.3 seconds |
+| SQL/RLS backend | Real PostgreSQL 17; complete migration/tenant/grant/proof/race assertions passed |
+| Application container security | Non-root; all capabilities dropped; no-new-privileges; 512 MiB / 2 CPU / 128 PID unchanged |
+| Test network | Internal Docker network; no host-published database port or Internet route |
+| Application memory evidence | Peak 341,004,288 bytes (325.2 MiB); `oom=0`, `oom_kill=0`, `max=0` |
+| Full npm audit | **0 vulnerabilities** |
+| Production npm audit | **0 vulnerabilities** |
+| Final runtime Docker image | Build and non-root smoke test passed under the same resource/security settings |
+| Runtime smoke | Demo 5/3/1/0; live disabled by default; generated account bundle present after production pruning |
+| Evidence artifact | `copyproof-linux-verification-51879493427-1` uploaded successfully |
+
+These checks build/test containers only. They do not publish an image, provision Supabase, merge main or deploy to Render. Main remains `ec9a22d`; the HTML release base remains `2c98667`, and the browser experimental branch remains `67a7131`.
+
 ## Local evidence
 
 - Complete Node 24.16.0/macOS suite: **49 passed, 0 failed, 0 skipped** (40.0 seconds).

@@ -23,6 +23,8 @@ Use a dedicated Supabase project or review all existing table/function grants be
 
 The [plugin MCP template](plugin/mcp.json.example) now declares `auth.type=mixed` and `client.mode=provided`, preserving public demo access. Replace its origin/project/client placeholders and match its token authentication method to the actual registration before any later package submission. Never insert a client secret into that file. [OpenAI submission auth requirements](https://developers.openai.com/plugins/deploy/submission#configure-authentication-for-submission).
 
+The [actual Linux verification](https://github.com/amychoi3515/copyproof/actions/runs/51879493427) passed all 50 tests, both zero-finding audits and final runtime smoke. Detailed evidence and limits are in [DOMAIN_AUTH_TEST_RESULTS.md](DOMAIN_AUTH_TEST_RESULTS.md).
+
 No real Supabase project, keys, OAuth client or ChatGPT account linking was provisioned during development. These are setup instructions, not evidence that a remote provider has passed a real flow.
 
 ## Discovery and OAuth compatibility
