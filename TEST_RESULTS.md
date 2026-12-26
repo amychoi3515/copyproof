@@ -12,10 +12,10 @@ Version: 0.2.1-experimental.1. This branch replaces Cheerio with inert, bounded 
 
 ## Linux release distinction
 
-The [HTML-only candidate Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51872575073) passed all 32 tests and full/production zero-finding audits under CPU/memory/PID quotas. Its shared HTML engine/parser checks also passed 19/19 on Node 22.22.2.
+The [HTML-only candidate Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51874501929) passed all 32 tests and full/production zero-finding audits under CPU/memory/PID quotas. Its shared HTML engine/parser checks also passed 19/19 on Node 22.22.2.
 
-This experimental branch retains mandatory bubblewrap namespaces. The earlier browser Linux container denied namespace creation; a parser migration does not remove that runtime requirement. The new branch's Linux run will record its actual result separately. No ordinary-browser fallback, privileged flag, relaxed host profile or skipped isolation probe is introduced.
+This experimental branch retains mandatory bubblewrap namespaces. The earlier browser Linux container denied namespace creation; a parser migration does not remove that runtime requirement. The [current experimental Linux run](https://github.com/amychoi3515/copyproof/actions/runs/51874503068) built successfully and executed all 39 tests: 34 passed, 5 failed, 0 skipped. The positive browser/raw-socket tests failed because bubblewrap was denied namespace creation. Both full and production audits passed with zero vulnerabilities; logs/artifacts were uploaded. This is an environment isolation blocker, not an accepted dependency vulnerability. No ordinary-browser fallback, privileged flag, relaxed host profile or skipped isolation probe is introduced.
 
 Generated logs, browser downloads, build output and credentials are excluded from Git. No main merge, Render deployment or public release publication is performed.
 
-The expanded 33-selector differential corpus also preserves :icontains and :matches and the old unsupported-selector outcomes. Together with the original corpus, 105 comparisons match the prior verifier's status, observed value, evidence and note. The selector compatibility follow-up is covered by the next complete CI run.
+The expanded 33-selector differential corpus also preserves :icontains and :matches and the old unsupported-selector outcomes. Together with the original corpus, 105 comparisons match the prior verifier's status, observed value, evidence and note. The expanded compatibility follow-up passed the current HTML-only Docker run and all experimental non-browser checks.
