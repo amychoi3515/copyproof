@@ -1,4 +1,4 @@
-name: Copyproof security and Linux isolation
+name: Copyproof experimental browser and parser verification
 
 on:
   pull_request:
