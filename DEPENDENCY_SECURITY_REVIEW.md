@@ -6,4 +6,4 @@ The maintained parser is pinned jsdom 31.3.0 with jQuery 4.1.0's slim selector f
 
 See [PARSER_SECURITY.md](PARSER_SECURITY.md) for the application-specific audit, inert configuration and independently enforced bounds. No independent certification of jsdom 31.3.0 is claimed; a zero npm result and targeted review do not prove absence of vulnerabilities. jsdom's upstream performance threat model is why the verifier uses disposable workers, heap bounds and a hard parent watchdog.
 
-Actual local and GitHub Docker results are recorded in TEST_RESULTS.md. The release workflow has no deployment, merge, image-push or production-secret step.
+The [actual GitHub Docker run](https://github.com/amychoi3515/copyproof/actions/runs/51872575073) passed all 32 tests and both audits with zero vulnerabilities. Actual local and GitHub results are recorded in TEST_RESULTS.md. The release workflow has no deployment, merge, image-push or production-secret step.

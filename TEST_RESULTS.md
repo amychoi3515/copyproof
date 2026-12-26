@@ -10,4 +10,19 @@ A migration-only differential check matched the old verifier on 63 comparisons o
 
 Local clean dependency installation and the complete Node 24.16.0/macOS suite passed: **32 passed, 0 failed, 0 skipped**. Full and production-only npm audits both report **zero vulnerabilities** (zero high/critical). The release workflow was validated with actionlint 1.7.12.
 
-The GitHub Docker verification run is pending. Its actual result and the Node 22 compatibility result will be recorded after completion. Generated logs/artifacts are excluded from Git. No main merge, Render deployment or GitHub release publication is part of this candidate.
+GitHub run: [51872575073](https://github.com/amychoi3515/copyproof/actions/runs/51872575073), source commit `423bb5e035bdb515920f30730d7b67083519c541`, completed successfully December 26, 2026 UTC.
+
+| Gate | Actual result |
+| --- | --- |
+| Linux/amd64 Docker verification image | Build passed |
+| Linux complete suite | 32 passed, 0 failed, 0 skipped |
+| Full npm audit | 0 vulnerabilities |
+| Production-only npm audit | 0 vulnerabilities |
+| Node 22.22.2 focused engine/parser compatibility | 19 passed, 0 failed |
+| Artifact upload | Successful: copyproof-linux-verification-51872575073-1 |
+
+The Linux tests ran with Docker's default security policies, dropped capabilities/no-new-privileges, 512 MiB memory, 2 CPUs and a 128-PID limit. All parser watchdog, heap-exhaustion, crash-recovery, script/resource disabling and limit tests passed without skipped probes or raised limits.
+
+Node 22's first local check and the experimental full local run encountered strict-deadline failures under simultaneous browser/CPU load; their sequential rechecks passed without changing deadlines. Complex pages or overloaded hosts can correctly return unable. A warm, small-fixture regression pass is not a guarantee that every page fits these limits.
+
+Generated logs/artifacts are excluded from Git. No main merge, Render deployment or GitHub release publication occurred. This verifies the HTML-only container; it does not validate experimental browser isolation or constitute an actual Render test.
