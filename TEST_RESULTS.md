@@ -6,7 +6,7 @@ The regression suite retains HTML comparison, normalization, selector uniqueness
 
 Parser security tests cover inert infinite-loop scripts, handlers and HTTP/file references; a zero-hit HTTP sentinel; malformed HTML and surrogate pairs; selector compatibility and duplicate IDs; byte/node/template/depth caps; watchdog termination, event-loop responsiveness, concurrency recovery, worker heap exhaustion/crash and host heap-override rejection.
 
-A migration-only differential check matched the old verifier on 63 comparisons of status, observed value, evidence and notes. The demo still expects 5 pass, 3 discrepancy, 1 not found, 0 unable.
+A migration-only differential check matched the old verifier on 105 comparisons of status, observed value, evidence and notes. The demo still expects 5 pass, 3 discrepancy, 1 not found, 0 unable.
 
 Local clean dependency installation and the complete Node 24.16.0/macOS suite passed: **32 passed, 0 failed, 0 skipped**. Full and production-only npm audits both report **zero vulnerabilities** (zero high/critical). The release workflow was validated with actionlint 1.7.12.
 
@@ -26,3 +26,5 @@ The Linux tests ran with Docker's default security policies, dropped capabilitie
 Node 22's first local check and the experimental full local run encountered strict-deadline failures under simultaneous browser/CPU load; the final experimental sequential suite passed 39/39 and the Node 22 focused recheck passed 19/19 without changing deadlines. Complex pages or overloaded hosts can correctly return unable. A warm, small-fixture regression pass is not a guarantee that every page fits these limits.
 
 Generated logs/artifacts are excluded from Git. No main merge, Render deployment or GitHub release publication occurred. This verifies the HTML-only container; it does not validate experimental browser isolation or constitute an actual Render test.
+
+The expanded 33-selector differential corpus also preserves :icontains and :matches and the old unsupported-selector outcomes. Together with the original corpus, 105 comparisons match the prior verifier's status, observed value, evidence and note. The selector compatibility follow-up is covered by the next complete CI run.

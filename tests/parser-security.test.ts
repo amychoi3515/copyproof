@@ -18,11 +18,16 @@ const base={url,label:"Parser regression"};
 
 test("DOM selector migration preserves compound, escaped, relational and positional selectors",async()=>{
   const selectors=['#copy > section > p.approved','section[data-copy="Café & thé"] p:first-child',
-    'p:not(.other):is(.approved)','section:has(a[href]) p.approved','p:nth-child(1)','p:eq(0)','.\\61 pproved'];
+    'p:not(.other):is(.approved)','section:has(a[href]) p.approved','p:nth-child(1)','p:eq(0)','.\\61 pproved',
+    'p:icontains("café")','p:matches(.approved)'];
   const checks:Check[]=selectors.map(selector=>({...base,label:selector,kind:"exact_text",selector,expected:"Café & thé"}));
   checks.push({...base,kind:"link",selector:'a[href*="locale=fr"]',expected:"/register?locale=fr&step=1"});
   const report=await audit({title:"Selector compatibility",checks},async()=>page);
   assert.ok(report.results.every(r=>r.status==="pass"),JSON.stringify(report.results));
+  for(const selector of ["p:lang(fr)","p:focus","p:focus-within","p:read-only","p:read-write","p:placeholder-shown",":default",":indeterminate"]){
+    const result=await verify({...base,kind:"text",selector,expected:"Café"},page,"unsupported");
+    assert.equal(result.status,"unable");assert.equal(result.note,"Invalid or unsupported CSS selector.");
+  }
 });
 
 test("HTML migration preserves malformed table/option repair and Unicode entities",async()=>{
@@ -32,6 +37,10 @@ test("HTML migration preserves malformed table/option repair and Unicode entitie
     {...base,kind:"exact_text",selector:"select > option:nth-child(2)",expected:"Two"},
   ]},async()=>({...page,html}));
   assert.deepEqual(report.results.map(r=>r.status),["pass","pass"]);
+  const hidden=await audit({title:"Hidden document",checks:[
+    {...base,kind:"language",expected:"en"},{...base,kind:"text",expected:"Approved"},
+  ]},async()=>({...page,html:'<html hidden lang="en"><body>Approved</body></html>'}));
+  assert.deepEqual(hidden.results.map(r=>r.status),["not_found","unable"]);
 });
 
 test("surrogates are inert and overlong or invalid selectors fail safely",async()=>{

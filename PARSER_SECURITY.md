@@ -2,7 +2,7 @@
 
 ## Choice and review scope
 
-The verifier now uses pinned jsdom 31.3.0 instead of Cheerio. jsdom has active releases, a public security policy and a maintained HTML/DOM implementation backed by parse5. Its current dependency tree is checked with full and production-only npm audits. jQuery 4.1.0's slim factory supplies legacy selector compatibility (including positional selectors); only its selector API is used. Standard CSS uses exhaustive native selection first, so duplicate IDs remain ambiguous instead of accidentally selecting the first match.
+The verifier now uses pinned jsdom 31.3.0 instead of Cheerio. jsdom has active releases, a public security policy and a maintained HTML/DOM implementation backed by parse5. Its current dependency tree is checked with full and production-only npm audits. jQuery 4.1.0's slim factory supplies legacy selector compatibility (including positional selectors and :icontains); only its selector API is used. Patched css-what 8.1.0 validates the previous supported pseudo-class set and preserves :matches through its selector hook. Standard CSS uses exhaustive native selection first, so duplicate IDs remain ambiguous instead of accidentally selecting the first match.
 
 Sources: [jsdom releases](https://github.com/jsdom/jsdom/releases), [security policy](https://github.com/jsdom/jsdom/security), [configuration](https://github.com/jsdom/jsdom#executing-scripts). An independent review located for [jsdom 27.4.0](https://github.com/LeakIX/audit-dependencies/blob/main/javascript/jsdom/v27.4.0.md) is for an older version. This release does not claim independent certification of jsdom 31.3.0. The review here is an application-specific configuration, dependency and regression audit, not proof that no vulnerabilities exist.
 
