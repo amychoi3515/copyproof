@@ -8,3 +8,10 @@ dist
 submission
 qa
 *.log
+
+public/account.js
+ci-artifacts
+coverage
+*.zip
+*.pem
+*.key

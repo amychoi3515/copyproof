@@ -4,7 +4,20 @@
     "copyproof": {
       "type": "streamable-http",
       "url": "https://copyproof.example/mcp",
-      "extensions": {"com.openai": {"auth": {"type": "none"}}}
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "authorizationUrl": "https://PROJECT.supabase.co/auth/v1/oauth/authorize",
+            "tokenUrl": "https://PROJECT.supabase.co/auth/v1/oauth/token",
+            "client": {
+              "mode": "provided",
+              "clientId": "REGISTERED-SUPABASE-OAUTH-CLIENT-ID",
+              "tokenEndpointAuthMethod": "client_secret_basic"
+            }
+          }
+        }
+      }
     }
   }
 }

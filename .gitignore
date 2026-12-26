@@ -17,3 +17,5 @@ coverage/
 *.zip
 *.pem
 *.key
+
+/public/account.js

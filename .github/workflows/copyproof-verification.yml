@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'src/**'
+      - 'web/**'
+      - 'supabase/**'
       - 'tests/**'
       - 'fixtures/**'
       - 'public/**'
@@ -20,6 +22,8 @@ on:
       - 'codex/**'
     paths:
       - 'src/**'
+      - 'web/**'
+      - 'supabase/**'
       - 'tests/**'
       - 'fixtures/**'
       - 'public/**'
@@ -79,7 +83,7 @@ jobs:
 
       # HTML-only parsing needs no browser or nested namespaces. Keep Docker's
       # security policies and explicit resource quotas; never skip parser probes.
-      - name: Run HTML-only regressions and bounded-parser security tests
+      - name: Run HTML, OAuth, domain proof and PostgreSQL RLS security tests
         run: |
           set -euo pipefail
           docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \

@@ -11,7 +11,7 @@
       "interface": {
         "displayName": "Copyproof",
         "shortDescription": "Verify approved website copy",
-        "longDescription": "Copyproof HTML-only release candidate verifies approved text, scoped copy, links and declared locales on authorized public pages. Script execution and external resource loading are disabled. A bounded jsdom worker returns unable on timeout or resource exhaustion. JavaScript rendering remains experimental on a separate branch.",
+        "longDescription": "Copyproof verifies approved text, scoped copy, links and declared locales on public HTML. The demo is public. Live audits require Supabase OAuth sign-in and current domain ownership proof by that user. Scripts and external resources are disabled in the bounded parser. JavaScript rendering remains experimental on a separate branch.",
         "developerName": "Amy Choi",
         "category": "Productivity",
         "capabilities": [

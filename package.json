@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "npm run build && node --test --test-concurrency=1 dist/tests/*.test.js",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/build-ui.mjs",
     "start": "node dist/src/server.js",
     "dev": "npm run build && npm start",
     "test:unit": "npm run build && node --test dist/tests/audit.test.js dist/tests/contrast.test.js dist/tests/egress.test.js dist/tests/mcp.test.js dist/tests/parser-security.test.js dist/tests/ui.test.js",
@@ -21,15 +21,19 @@
   "dependencies": {
     "@modelcontextprotocol/ext-apps": "^2.2.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "@supabase/supabase-js": "^2.121.0",
+    "css-what": "8.1.0",
     "ipaddr.js": "^2.5.0",
+    "jose": "^6.3.1",
     "jquery": "4.1.0",
     "jsdom": "31.3.0",
-    "zod": "^4.6.7",
-    "css-what": "8.1.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   },
   "engines": {

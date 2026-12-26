@@ -15,11 +15,9 @@ npm run audit:security
 npm start
 ```
 
-Open http://localhost:8787 for the demo. Its expected result remains 5 verified, 3 different, 1 not found, 0 unable. `/mcp` exposes `audit_website` and `run_demo_audit`; `/health` reports the version, HTML-only capability and jsdom parser. The default service is demo-only until exact authorized hostnames are configured.
+Open http://localhost:8787 for the demo. Its expected result remains 5 verified, 3 different, 1 not found, 0 unable. `/mcp` exposes `audit_website` and `run_demo_audit`; `/health` reports the version, HTML-only capability and jsdom parser. The default service remains demo-only. This branch adds self-service domain authorization at `/account`, Supabase Auth and predefined-client OAuth 2.1 for ChatGPT MCP. Live audits require explicit live opt-in, a valid resource-bound OAuth access token, and current proof of every exact hostname by that authenticated user. An operator allowlist adds a ceiling and never grants access.
 
-```sh
-COPYPROOF_ALLOWED_HOSTS=example.com,www.example.com npm start
-```
+See [DOMAIN_AUTH_SETUP.md](DOMAIN_AUTH_SETUP.md) for the migration, environment template, consent configuration, official-document compatibility review, security tests and required real-provider acceptance checks. No migration, account provisioning, deployment or main merge runs automatically.
 
 Only check sites you are explicitly authorized to audit. No wildcard domains, credentials, cookies, logins or arbitrary headers are accepted. DNS-pinned public-address fetching, allowlists, redirect validation, HTTP(S)/port restrictions, byte/time limits, incoming rate limits and audit concurrency remain enforced.
 

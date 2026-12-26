@@ -3,6 +3,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY tsconfig.json ./
+COPY scripts ./scripts
+COPY web ./web
+COPY supabase ./supabase
+COPY plugin ./plugin
 COPY src ./src
 COPY tests ./tests
 COPY public ./public
@@ -22,7 +26,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY package*.json ./
 RUN npm prune --omit=dev
 COPY --from=build --chown=node:node /app/dist/src ./dist/src
-COPY --chown=node:node public ./public
+COPY --from=build --chown=node:node /app/public ./public
 COPY --chown=node:node fixtures ./fixtures
 USER node
 EXPOSE 8787
