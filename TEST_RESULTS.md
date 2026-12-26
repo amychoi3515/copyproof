@@ -14,7 +14,23 @@ The updated app is published only to a separate verification branch based on the
 
 The root [workflow](.github/workflows/copyproof-verification.yml) builds the Docker verification target, runs all tests under Linux, then runs the full audit and uploads logs. A namespace denial or unresolved audit finding fails CI; security controls are not relaxed.
 
-The first remote run is pending. Actual outcome and run link will be recorded after completion. A successful Docker image build alone does not verify browser isolation or Render compatibility.
+Run: [GitHub Actions 51869124989](https://github.com/amychoi3515/copyproof/actions/runs/51869124989), completed December 26, 2026 UTC for source commit `822ae4f74f89dda3705a00841ab8e3a9c7b78138`.
+
+| Gate | Actual Linux result |
+| --- | --- |
+| Docker verification image | Built successfully for linux/amd64 |
+| Full suite | 34 executed: 29 passed, 5 failed, 0 skipped |
+| Browser fixtures | Three positive render/CDN/redirect tests failed because OS isolation could not start |
+| Raw-socket/Chromium isolation | Both tests failed: the runtime denied bubblewrap namespace creation |
+| npm audit | Failed: five high findings, zero moderate/low/critical; all from domutils and affected parents |
+| Evidence upload | Successful: `copyproof-linux-verification-51869124989-1` artifact |
+| Overall conclusion | Failure; browser release remains blocked |
+
+Bubblewrap 0.12.0 reported: "No permissions to create a new namespace". Docker reported built-in seccomp and AppArmor protection. This establishes a namespace-permission blocker in this test runtime; it does not establish which individual host/container policy caused the denial. No security profiles, privileges or host settings were relaxed, and there was no ordinary-browser fallback.
+
+The five failures were the positive JS fixture, authorized CDN, subresource redirect, raw TCP/UDP isolation, and direct Chromium loopback-sentinel tests. Other tests expecting blocked/unable outcomes can pass even when sandbox startup is unavailable; they are not evidence that a browser rendered successfully. The positive and direct isolation failures keep the gate closed.
+
+Generated build, runtime, test and audit evidence is attached to the run rather than committed to the repository. This result does not prove Render browser compatibility. Render must permit the mandatory namespaces and pass the same suite before browser mode can be enabled; no Render deployment was attempted.
 
 ## Publication checks
 
