@@ -6,7 +6,7 @@ Version: 0.2.1-experimental.1. This branch replaces Cheerio with inert, bounded 
 
 - Complete Node 24.16.0/macOS suite: **39 passed, 0 failed, 0 skipped**, including positive JavaScript/CDN/redirect rendering, direct OS TCP/UDP and Chromium bypass tests, MCP and report regressions.
 - Full and production-only npm audits: **zero vulnerabilities**.
-- Differential comparison against the old verifier: **63 matched comparisons** of status, observed value, evidence and notes.
+- Differential comparison against the old verifier: **105 matched comparisons** of status, observed value, evidence and notes.
 - Parser security checks pass: inert scripts/handlers/resources; malformed HTML/surrogates; positional selectors and duplicate-ID ambiguity; bytes/nodes/template/depth limits; watchdog/event-loop/capacity recovery; worker OOM/crash and host heap-override rejection.
 - Earlier local concurrent-load runs hit existing browser/parser deadlines. A focused browser/MCP recheck passed 7/7 and the final complete sequential run passed 39/39 without raising deadlines. Complex pages or overloaded hosts can correctly return unable.
 
@@ -17,3 +17,5 @@ The [HTML-only candidate Docker run](https://github.com/amychoi3515/copyproof/ac
 This experimental branch retains mandatory bubblewrap namespaces. The earlier browser Linux container denied namespace creation; a parser migration does not remove that runtime requirement. The new branch's Linux run will record its actual result separately. No ordinary-browser fallback, privileged flag, relaxed host profile or skipped isolation probe is introduced.
 
 Generated logs, browser downloads, build output and credentials are excluded from Git. No main merge, Render deployment or public release publication is performed.
+
+The expanded 33-selector differential corpus also preserves :icontains and :matches and the old unsupported-selector outcomes. Together with the original corpus, 105 comparisons match the prior verifier's status, observed value, evidence and note. The selector compatibility follow-up is covered by the next complete CI run.

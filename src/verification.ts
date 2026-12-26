@@ -1,5 +1,5 @@
 import { JSDOM, VirtualConsole } from "jsdom";
-import { jQueryFactory } from "jquery/factory-slim";
+import { createSelector } from "./selectors.js";
 import { normalize } from "./text.js";
 import { parserLimits } from "./parser-limits.js";
 import type { Check,Page,Result } from "./schema.js";
@@ -109,18 +109,12 @@ export function parseAndVerify(page:Page,checks:IdentifiedCheck[]):Result[]{
       for(let i=node.childNodes.length-1;i>=0;i--)stack.push({node:node.childNodes[i],depth:depth+1});
       if(node.nodeType===1&&(node as Element).tagName==="TEMPLATE")stack.push({node:(node as HTMLTemplateElement).content,depth:depth+1});
     }
+    const select=createSelector(dom.window,document);
     const mayBeDynamic=Boolean(document.querySelector("script[src],#root,#app,#__next"));
     for(const el of document.querySelectorAll("script,style,noscript,template,svg,[hidden],[aria-hidden='true'],input[type='hidden']"))el.remove();
     for(const el of document.querySelectorAll("[style]"))if(/(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden)\b/i.test(el.getAttribute("style")??""))el.remove();
     // Only the selector API is used; never interpret selectors as HTML or call
     // jQuery's DOM insertion/evaluation APIs. Slim omits AJAX functionality.
-    const $=jQueryFactory(dom.window);
-    const select=(selector:string)=>{
-      // Native selection returns every duplicate ID; jQuery's ID fast path can
-      // return only one. Keep uniqueness checks exhaustive for standard CSS.
-      try{return [...document.querySelectorAll(selector)];}
-      catch{return $.find(selector,document);}
-    };
     return checks.map(({check,id})=>compare(check,page,id,document,select,mayBeDynamic));
   }finally{dom.window.close();}
 }
