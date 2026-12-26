@@ -23,6 +23,6 @@ GitHub run: [51872575073](https://github.com/amychoi3515/copyproof/actions/runs/
 
 The Linux tests ran with Docker's default security policies, dropped capabilities/no-new-privileges, 512 MiB memory, 2 CPUs and a 128-PID limit. All parser watchdog, heap-exhaustion, crash-recovery, script/resource disabling and limit tests passed without skipped probes or raised limits.
 
-Node 22's first local check and the experimental full local run encountered strict-deadline failures under simultaneous browser/CPU load; their sequential rechecks passed without changing deadlines. Complex pages or overloaded hosts can correctly return unable. A warm, small-fixture regression pass is not a guarantee that every page fits these limits.
+Node 22's first local check and the experimental full local run encountered strict-deadline failures under simultaneous browser/CPU load; the final experimental sequential suite passed 39/39 and the Node 22 focused recheck passed 19/19 without changing deadlines. Complex pages or overloaded hosts can correctly return unable. A warm, small-fixture regression pass is not a guarantee that every page fits these limits.
 
 Generated logs/artifacts are excluded from Git. No main merge, Render deployment or GitHub release publication occurred. This verifies the HTML-only container; it does not validate experimental browser isolation or constitute an actual Render test.
