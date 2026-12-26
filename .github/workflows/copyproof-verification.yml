@@ -1,0 +1,104 @@
+name: Copyproof security and Linux isolation
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'fixtures/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'plugin/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/copyproof-verification.yml'
+  push:
+    branches:
+      - 'codex/**'
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'fixtures/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'plugin/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/copyproof-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copyproof-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-verification:
+    name: Docker verification / Linux amd64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMAGE: copyproof-verification:${{ github.sha }}
+    steps:
+      - name: Check out source without persisted credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Record runtime security settings
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts
+          {
+            uname -a
+            docker version
+            docker info --format '{{json .SecurityOptions}}'
+            cat /proc/sys/user/max_user_namespaces
+            if [[ -f /proc/sys/kernel/unprivileged_userns_clone ]]; then
+              cat /proc/sys/kernel/unprivileged_userns_clone
+            fi
+          } | tee ci-artifacts/runtime.txt
+
+      - name: Build Docker verification target
+        id: build
+        run: |
+          set -euo pipefail
+          docker build --pull --platform linux/amd64 --target verification \
+            --file Dockerfile --tag "$IMAGE" . \
+            2>&1 | tee ci-artifacts/docker-build.txt
+
+      # No privileged mode, additional capabilities, host network, security-profile
+      # overrides, sysctl changes, skipped probes, or ordinary-browser fallback.
+      # A namespace denial is a failed verification, including on hosted runners.
+      - name: Run full suite including all Linux browser isolation tests
+        run: |
+          set -euo pipefail
+          docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
+            "$IMAGE" npm test 2>&1 | tee ci-artifacts/linux-tests.txt
+
+      # Run even when isolation tests fail. Known findings stay visible and fail
+      # the job; there is no severity exemption or ignored audit exit status.
+      - name: Audit complete dependency tree
+        if: ${{ always() && steps.build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
+            "$IMAGE" npm audit --json | tee ci-artifacts/npm-audit.json
+
+      - name: Preserve build, test and audit evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: copyproof-linux-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-artifacts/
+          if-no-files-found: error
+          retention-days: 14

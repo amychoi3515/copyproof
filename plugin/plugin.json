@@ -1,19 +1,26 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "copyproof",
-  "version": "0.1.1",
-  "description": "Verify approved copy, links and locale declarations against authorized website HTML, with a structured evidence report.",
-  "author": {"name": "Amy Choi"},
+  "version": "0.2.0",
+  "description": "Verify approved website copy, links and locales against authorized HTML or isolated browser-rendered DOM, with structured evidence.",
+  "author": {
+    "name": "Amy Choi"
+  },
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Copyproof",
         "shortDescription": "Verify approved website copy",
-        "longDescription": "Copyproof performs deterministic read-only verification of approved text, exact scoped copy, link destinations and declared page language across supported authorized websites. View observed values, findings and source evidence in an interactive report. Verification is limited to server-returned HTML; it does not execute page JavaScript, test link health, or certify completeness.",
+        "longDescription": "Copyproof verifies approved text, exact scoped copy, link destinations and declared page language on authorized public websites. Choose HTML-only extraction or isolated Playwright browser rendering for JavaScript content. Evidence identifies its source; rendering failures are unable to verify. It does not test link health or certify completeness.",
         "developerName": "Amy Choi",
         "category": "Productivity",
-        "capabilities": ["Read"],
-        "defaultPrompt": ["Run the Copyproof demo audit.","Verify approved copy on my authorized website."],
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "Run the Copyproof demo audit.",
+          "Verify approved copy on my authorized website."
+        ],
         "brandColor": "#141414",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/logo.png"

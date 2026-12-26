@@ -12,16 +12,17 @@ function contrast(fg:string,bg:string) {
  const [a,b]=[luminance(fg),luminance(bg)].sort((a,b)=>b-a);
  return (a+0.05)/(b+0.05);
 }
-test("editorial palette meets WCAG AA text and control contrast in light and dark modes",async()=>{
+test("fixed editorial palette meets WCAG AA text and control contrast",async()=>{
  const html=await readFile("public/report.html","utf8");
  const root=[...html.matchAll(/:root\s*\{([^}]*)\}/g)].map(m=>m[1]);
  const palettes=root.filter(s=>s.includes("--ink:")).map(s=>Object.fromEntries([...s.matchAll(/--([\w-]+):\s*(#[\da-f]{6})\s*;/gi)].map(m=>[m[1],m[2]])));
- assert.equal(palettes.length,2);
+ assert.equal(palettes.length,1);
  for(const palette of palettes){
   const textPairs=[
    ["ink","paper"],["ink","panel"],["muted","paper"],["muted","panel"],
    ["pass","paper"],["fail","paper"],["neutral","paper"],
    ["btn-text","btn-bg"],["btn-text","btn-hover"],
+   ["paper","canvas"],["line","canvas"],
   ];
   for(const [fg,bg] of textPairs){
    const ratio=contrast(palette[fg],palette[bg]);

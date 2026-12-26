@@ -1,0 +1,10 @@
+node_modules
+.browsers
+dist
+.env
+.env.*
+!.env.example
+.git
+submission
+qa
+*.log

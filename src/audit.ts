@@ -9,12 +9,13 @@ const webUrl = (value:string, base:string) => {
 };
 const baseResult = (check:Check, id:string) => ({
   id, label:check.label, url:check.url, kind:check.kind, expected:check.expected,
-  observed:null, evidence:null, finalUrl:null, fetchedAt:null,
+  observed:null, evidence:null, finalUrl:null, fetchedAt:null,source:null,
 });
 const errorResult = (check:Check, id:string, note:string):Result => ({...baseResult(check,id),status:"unable",note});
 
 export function verify(check:Check, page:Page, id:string): Result {
-  const base = {...baseResult(check,id), finalUrl:page.finalUrl, fetchedAt:page.fetchedAt};
+  const base = {...baseResult(check,id), finalUrl:page.finalUrl, fetchedAt:page.fetchedAt,source:page.source??"html"};
+  const source=page.source==="browser"?"browser-rendered DOM":"fetched HTML";
   const outcome = (status:Result["status"], note:string, observed:string|null=null, evidence:string|null=null):Result =>
     ({...base,status,note,observed:observed===null?null:clamp(observed,1200),evidence:evidence===null?null:clamp(evidence)});
   const $ = load(page.html);
@@ -41,7 +42,7 @@ export function verify(check:Check, page:Page, id:string): Result {
   if(check.selector) {
     try { region=$(check.selector).filter((_,el)=>$(el).is("body")||$(el).parents("body").length>0); }
     catch { return outcome("unable","Invalid or unsupported CSS selector."); }
-    if(region.length!==1) return outcome("unable",region.length?"Selector matches multiple elements; narrow it to one element.":"Selector was not found in the fetched HTML.");
+    if(region.length!==1) return outcome("unable",region.length?"Selector matches multiple elements; narrow it to one element.":`Selector was not found in the ${source}.`);
   }
   if(check.kind==="link") {
     const documentBase=webUrl($("base").attr("href")??page.finalUrl,page.finalUrl)??page.finalUrl;
@@ -55,7 +56,7 @@ export function verify(check:Check, page:Page, id:string): Result {
     if(found) return outcome("pass","A matching anchor destination is present; destination availability was not tested.",found.target,found.label||"Anchor with no readable text");
     if(check.linkLabel&&relevant.length===1) return outcome("discrepancy","The approved link label is present, but its destination differs.",relevant[0].target,relevant[0].label);
     if(check.selector&&relevant.length===1) return outcome("discrepancy","The scoped anchor destination differs.",relevant[0].target,relevant[0].label);
-    return outcome("not_found","No matching anchor label and destination were found in the fetched HTML.",null,relevant.length?`${relevant.length} candidate anchors; no exact match.`:null);
+    return outcome("not_found",`No matching anchor label and destination were found in the ${source}.`,null,relevant.length?`${relevant.length} candidate anchors; no exact match.`:null);
   }
   const actual=readable(region);
   if(!actual) return outcome("unable","No readable text was extracted from the selected region. Content may be client-rendered.");
@@ -69,10 +70,10 @@ export function verify(check:Check, page:Page, id:string): Result {
   while(index!==-1 && ((tokenChar(expected[0])&&tokenChar(actual[index-1]))||(tokenChar(expected.at(-1))&&tokenChar(actual[index+expected.length])))) index=actual.indexOf(expected,index+1);
   if(index!==-1) {
     const start=Math.max(0,index-65), end=Math.min(actual.length,index+expected.length+65);
-    return outcome("pass","Approved literal text was found in the fetched HTML.",expected,(start?"…":"")+actual.slice(start,end)+(end<actual.length?"…":""));
+    return outcome("pass",`Approved literal text was found in the ${source}.`,expected,(start?"…":"")+actual.slice(start,end)+(end<actual.length?"…":""));
   }
-  if(!check.selector && actual.length<45 && mayBeDynamic) return outcome("unable","Very little readable HTML was available; the page may need JavaScript rendering.");
-  return outcome("not_found","Approved literal text was not found in the fetched HTML. This is not proof it is absent from a JavaScript-rendered page.",check.selector?actual:null,check.selector?actual:null);
+  if(page.source!=="browser"&&!check.selector && actual.length<45 && mayBeDynamic) return outcome("unable","Very little readable HTML was available; the page may need JavaScript rendering.");
+  return outcome("not_found",page.source==="browser"?"Approved literal text was not found in this browser DOM snapshot; later or interactive content was not tested.":"Approved literal text was not found in the fetched HTML. This is not proof it is absent from a JavaScript-rendered page.",check.selector?actual:null,check.selector?actual:null);
 }
 
 export async function audit(raw:AuditInput, fetchPage:FetchPage, mode:Report["mode"]="live"):Promise<Report> {
@@ -93,8 +94,8 @@ export async function audit(raw:AuditInput, fetchPage:FetchPage, mode:Report["mo
   });
   const summary={total:results.length,pass:0,discrepancy:0,not_found:0,unable:0};
   for(const result of results) summary[result.status]++;
-  return {id:randomUUID(),title:input.title,mode,createdAt:new Date().toISOString(),summary,results,input,
-    limitations:["Checks inspect server-returned HTML, not browser-rendered JavaScript or computed CSS.",
+  return {id:randomUUID(),title:input.title,mode,rendering:input.rendering,createdAt:new Date().toISOString(),summary,results,input,
+    limitations:[input.rendering==="browser"?"Checks inspect a bounded browser DOM snapshot at 1280 × 900 after network idle and a short settle period; later updates, interaction, shadow DOM, frames and workers are unsupported.":"Checks inspect server-returned HTML, not browser-rendered JavaScript or computed CSS.",
     "Text comparison is case-sensitive, with Unicode NFC and whitespace normalization.",
     "Link checks verify href values, not destination health or interaction behavior.",
     "A not-found or unable result requires human review; this is not a certification."]};
