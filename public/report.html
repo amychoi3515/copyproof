@@ -338,7 +338,7 @@ let ready=Promise.resolve();
 if(local){
  ready=fetch("/api/demo").then(r=>{if(!r.ok)throw Error("Unable to load fixture audit.");return r.json();}).then(result=>{if(!receive(result))throw Error("Unable to read audit results. Reload to try again.");}).catch(e=>{$("loading").textContent=e.message;});
 }else{
- ready=rpc("ui/initialize",{appInfo:{name:"copyproof-report",version:"0.2.0"},appCapabilities:{},protocolVersion:"2026-01-26"}).then(()=>notify("ui/notifications/initialized",{})).catch(()=>{$("loading").textContent="Unable to connect to the MCP host."});
+ ready=rpc("ui/initialize",{appInfo:{name:"copyproof-report",version:"0.2.1-experimental.1"},appCapabilities:{},protocolVersion:"2026-01-26"}).then(()=>notify("ui/notifications/initialized",{})).catch(()=>{$("loading").textContent="Unable to connect to the MCP host."});
 }
 $("rerun").onclick=async()=>{
  if(running||!report)return;running=true;render();$("run-status").classList.remove("is-error");$("run-status").textContent="Running checks…";

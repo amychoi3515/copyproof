@@ -30,7 +30,7 @@ test("MCP streamable HTTP negotiates, discovers tools, reads widget and executes
   assert.equal(report.summary.pass,5);
   assert.equal(report.rendering,"html");
   assert.ok(report.results.every(r=>r.source==="html"));
-  assert.equal((await (await fetch(base+"/health")).json()).version,"0.2.0");
+  assert.equal((await (await fetch(base+"/health")).json()).version,"0.2.1-experimental.1");
   const live=await client.callTool({name:"audit_website",arguments:{title:"Disabled",checks:[{label:"Check",url:"https://example.com",kind:"text",expected:"Example Domain"}]}});
   assert.equal(live.isError,true);
   const rejected=await fetch(base+"/mcp",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://untrusted.example"},body:"{}"});
@@ -40,7 +40,7 @@ test("MCP streamable HTTP negotiates, discovers tools, reads widget and executes
 
 test("MCP browser opt-in disabled returns unable with no HTML fallback",{timeout:20000},async()=>{
  const child=spawn(process.execPath,["dist/src/server.js"],{env:{...process.env,PORT:"18880",HOST:"127.0.0.1",COPYPROOF_ALLOWED_HOSTS:"fixture.example",COPYPROOF_BROWSER_ENABLED:"false"},stdio:"pipe"});
- const client=new Client({name:"copyproof-browser-gate",version:"0.2.0"});
+ const client=new Client({name:"copyproof-browser-gate",version:"0.2.1-experimental.1"});
  try{
   let ready=false;
   for(let i=0;i<50;i++){try{if((await fetch("http://127.0.0.1:18880/health")).ok){ready=true;break;}}catch{}await delay(100);}

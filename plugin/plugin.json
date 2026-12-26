@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "copyproof",
-  "version": "0.2.0",
+  "version": "0.2.1-experimental.1",
   "description": "Verify approved website copy, links and locales against authorized HTML or isolated browser-rendered DOM, with structured evidence.",
   "author": {
     "name": "Amy Choi"

@@ -92,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           docker run --rm --init --cap-drop=ALL --security-opt=no-new-privileges \
-            "$IMAGE" npm audit --json | tee ci-artifacts/npm-audit.json
+            "$IMAGE" npm run audit:security 2>&1 | tee ci-artifacts/npm-audit.txt
 
       - name: Preserve build, test and audit evidence
         if: ${{ always() }}
